@@ -1,0 +1,106 @@
+# ==========================================
+# Dependencies
+# ==========================================
+node_modules/
+
+# ==========================================
+# Build output
+# ==========================================
+dist/
+dist-ssr/
+build/
+out/
+*.tsbuildinfo
+
+# ==========================================
+# Caches
+# ==========================================
+.cache/
+.vite/
+.oxlintcache
+.eslintcache
+.turbo/
+
+# ==========================================
+# Environment variables & secrets
+# ==========================================
+.env
+.env.*
+!.env.example
+
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ==========================================
+# Logs
+# ==========================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ==========================================
+# Testing
+# ==========================================
+coverage/
+test-results/
+playwright-report/
+playwright/.cache/
+playwright/.auth/
+
+# ==========================================
+# Deployment
+# ==========================================
+.vercel/
+.netlify/
+
+# ==========================================
+# IDE & editors
+# ==========================================
+.idea/
+
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+*.swp
+*.swo
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# ==========================================
+# macOS
+# ==========================================
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+__MACOSX/
+.Spotlight-V100/
+.Trashes/
+.fseventsd/
+Icon?
+
+# ==========================================
+# Other operating systems
+# ==========================================
+Thumbs.db
+Desktop.ini
+
+# ==========================================
+# Temporary files
+# ==========================================
+*.tmp
+*.temp
+*.bak
+*.orig
