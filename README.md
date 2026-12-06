@@ -1,5 +1,7 @@
 # QodeIT
+
 <!--- to do --->
+
 ## Project Status
 
 **In active development — foundation stage.**
@@ -57,48 +59,50 @@ npm run preview
 
 ## Available Scripts
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start the development server |
-| `npm run build` | Create a production build |
-| `npm run preview` | Preview the production build |
-| `npm run lint` | Analyze source code |
-| `npm run lint:fix` | Automatically fix supported lint violations |
-| `npm run format` | Format project files |
-| `npm run format:check` | Check formatting |
-| `npm run typecheck` | Validate TypeScript types |
-| `npm run check` | Run all configured static quality checks |
+| Command                | Description                                 |
+| ---------------------- | ------------------------------------------- |
+| `npm run dev`          | Start the development server                |
+| `npm run build`        | Create a production build                   |
+| `npm run preview`      | Preview the production build                |
+| `npm run lint`         | Analyze source code                         |
+| `npm run lint:fix`     | Automatically fix supported lint violations |
+| `npm run format`       | Format project files                        |
+| `npm run format:check` | Check formatting                            |
+| `npm run typecheck`    | Validate TypeScript types                   |
+| `npm run check`        | Run all configured static quality checks    |
 
 ### Naming Conventions
+
 <!--- yes, I like camelCase xd --->
-| Entity | Convention | Example |
-|---|---|---|
-| Variables | camelCase | `particleCount` |
-| Functions | camelCase | `calculateVelocity()` |
-| Shared constants | UPPER_SNAKE_CASE | `MAX_PARTICLE_COUNT` |
-| React components | PascalCase | `AsciiCanvas` |
-| Classes | PascalCase | `AsciiEngine` |
-| Interfaces | PascalCase | `EngineConfig` |
-| Types | PascalCase | `ParticleState` |
-| Custom hooks | camelCase with use prefix | `useAsciiEngine()` |
-| Boolean values | Descriptive boolean prefix | `isRunning` |
-| Event handlers | handle prefix | `handleResize()` |
-| Callback props | on prefix | `onComplete` |
-| CSS custom properties | kebab-case | `--color-background` |
+
+| Entity                | Convention                 | Example               |
+| --------------------- | -------------------------- | --------------------- |
+| Variables             | camelCase                  | `particleCount`       |
+| Functions             | camelCase                  | `calculateVelocity()` |
+| Shared constants      | UPPER_SNAKE_CASE           | `MAX_PARTICLE_COUNT`  |
+| React components      | PascalCase                 | `AsciiCanvas`         |
+| Classes               | PascalCase                 | `AsciiEngine`         |
+| Interfaces            | PascalCase                 | `EngineConfig`        |
+| Types                 | PascalCase                 | `ParticleState`       |
+| Custom hooks          | camelCase with use prefix  | `useAsciiEngine()`    |
+| Boolean values        | Descriptive boolean prefix | `isRunning`           |
+| Event handlers        | handle prefix              | `handleResize()`      |
+| Callback props        | on prefix                  | `onComplete`          |
+| CSS custom properties | kebab-case                 | `--color-background`  |
 
 ### File Naming
 
-| File type | Convention | Example |
-|---|---|---|
-| React components | PascalCase.tsx | `AsciiCanvas.tsx` |
-| Component styles | PascalCase.module.css | `AsciiCanvas.module.css` |
-| Classes | PascalCase.ts | `AsciiEngine.ts` |
-| Hooks | camelCase.ts | `useAnimationFrame.ts` |
-| Utilities | camelCase.ts | `normalizeVector.ts` |
-| Configuration | feature.config.ts | `engine.config.ts` |
-| Shared types | feature.types.ts | `engine.types.ts` |
-| Unit tests | filename.test.ts | `normalizeVector.test.ts` |
-| E2E tests | feature.spec.ts | `navigation.spec.ts` |
+| File type        | Convention            | Example                   |
+| ---------------- | --------------------- | ------------------------- |
+| React components | PascalCase.tsx        | `AsciiCanvas.tsx`         |
+| Component styles | PascalCase.module.css | `AsciiCanvas.module.css`  |
+| Classes          | PascalCase.ts         | `AsciiEngine.ts`          |
+| Hooks            | camelCase.ts          | `useAnimationFrame.ts`    |
+| Utilities        | camelCase.ts          | `normalizeVector.ts`      |
+| Configuration    | feature.config.ts     | `engine.config.ts`        |
+| Shared types     | feature.types.ts      | `engine.types.ts`         |
+| Unit tests       | filename.test.ts      | `normalizeVector.test.ts` |
+| E2E tests        | feature.spec.ts       | `navigation.spec.ts`      |
 
 ### Formatting
 
@@ -191,16 +195,16 @@ The `main` branch represents the stable state of the project.
 
 ### Branch Naming
 
-| Prefix | Purpose | Example |
-|---|---|---|
-| `feat/` | New functionality | `feat/ascii-engine` |
-| `fix/` | Bug fixes | `fix/canvas-resize` |
-| `refactor/` | Internal restructuring | `refactor/particle-system` |
-| `perf/` | Performance improvements | `perf/glyph-rendering` |
-| `docs/` | Documentation | `docs/engine-architecture` |
-| `chore/` | Project maintenance | `chore/update-tooling` |
-| `test/` | Testing | `test/particle-physics` |
-| `ci/` | Continuous integration | `ci/quality-checks` |
+| Prefix      | Purpose                  | Example                    |
+| ----------- | ------------------------ | -------------------------- |
+| `feat/`     | New functionality        | `feat/ascii-engine`        |
+| `fix/`      | Bug fixes                | `fix/canvas-resize`        |
+| `refactor/` | Internal restructuring   | `refactor/particle-system` |
+| `perf/`     | Performance improvements | `perf/glyph-rendering`     |
+| `docs/`     | Documentation            | `docs/engine-architecture` |
+| `chore/`    | Project maintenance      | `chore/update-tooling`     |
+| `test/`     | Testing                  | `test/particle-physics`    |
+| `ci/`       | Continuous integration   | `ci/quality-checks`        |
 
 ### Commit Convention
 
@@ -212,19 +216,19 @@ type(scope): description
 
 The scope is optional but recommended for changes affecting a specific module.
 
-| Type | Purpose |
-|---|---|
-| `feat` | New functionality |
-| `fix` | Bug fixes |
+| Type       | Purpose                                     |
+| ---------- | ------------------------------------------- |
+| `feat`     | New functionality                           |
+| `fix`      | Bug fixes                                   |
 | `refactor` | Code restructuring without behavior changes |
-| `perf` | Performance improvements |
-| `style` | Formatting-only changes |
-| `docs` | Documentation changes |
-| `test` | Adding or updating tests |
-| `chore` | General maintenance |
-| `build` | Build system or dependency changes |
-| `ci` | Continuous integration changes |
-| `revert` | Reverting previous changes |
+| `perf`     | Performance improvements                    |
+| `style`    | Formatting-only changes                     |
+| `docs`     | Documentation changes                       |
+| `test`     | Adding or updating tests                    |
+| `chore`    | General maintenance                         |
+| `build`    | Build system or dependency changes          |
+| `ci`       | Continuous integration changes              |
+| `revert`   | Reverting previous changes                  |
 
 Examples:
 
