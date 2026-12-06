@@ -29,12 +29,14 @@ QodeIT aims to be connected with a letter Q which will happen to be an ASCII-bas
 - Vite DevTools - development diagnostics
 - Git - version control
 - npm - dependency management
+- Stylelint - stylesheet quality and convention enforcement
+- GitHub Actions - continuous integration
 
 ## Getting Started
 
 ### Prerequisites
 
-- A supported Node.js version compatible with Vite
+- Node.js 24 LTS (>=25.15.0, see `.nvmrc`)
 - npm
 - Git
 
@@ -70,6 +72,8 @@ npm run preview
 | `npm run format:check` | Check formatting                            |
 | `npm run typecheck`    | Validate TypeScript types                   |
 | `npm run check`        | Run all configured static quality checks    |
+| `npm run lint:css`     | Analyze CSS stylesheets                     |
+| `npm run lint:css:fix` | Automatically fix supported CSS violations  |
 
 ### Naming Conventions
 
@@ -89,6 +93,8 @@ npm run preview
 | Event handlers        | handle prefix              | `handleResize()`      |
 | Callback props        | on prefix                  | `onComplete`          |
 | CSS custom properties | kebab-case                 | `--color-background`  |
+| CSS Module classes    | camelCase                  | `logoContainer`       |
+| CSS keyframe names    | kebab-case                 | `logo-pulse`          |
 
 ### File Naming
 
@@ -137,6 +143,10 @@ QodeIT uses a centralized design token system.
 - Keep global styles limited to resets, typography, and application-wide defaults.
 - Avoid unnecessary use of `!important`.
 - Prefer responsive layouts over device-specific workarounds.
+- Use modern native CSS without preprocessors.
+- Define raw palette colors in `src/styles/tokens.css`.
+- Limit CSS nesting to two levels.
+- Document intentional exceptions to lint rules.
 
 ## Architecture Guidelines
 
@@ -268,6 +278,20 @@ git diff --cached --check
 All configured checks should pass before changes are merged into `main`.
 
 Automated testing and CI will be introduced as the project grows.
+
+### Continuous Integration
+
+GitHub Actions automatically validates pull requests targeting `main` and pushes to `main`.
+
+The workflow performs:
+
+- Clean dependency installation using `npm ci`.
+- Static quality checks using `npm run check`.
+- Production build verification using `npm run build`.
+
+The Node.js version is defined in `.nvmrc`.
+
+All CI checks must pass before merging changes into `main`.
 
 ## Security
 
