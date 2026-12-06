@@ -1,9 +1,15 @@
+import { AsciiCanvas } from './components/AsciiCanvas/AsciiCanvas.tsx';
+
 function App() {
   return (
-    <main className="app">
-      <h1>QodeIT_</h1>
-      <p>System initialized.</p>
-    </main>
+    <>
+      <AsciiCanvas />
+
+      <main className="app">
+        <h1>QodeIT_</h1>
+        <p>System initialized.</p>
+      </main>
+    </>
   );
 }
 
