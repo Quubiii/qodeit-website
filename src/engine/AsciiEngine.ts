@@ -13,6 +13,12 @@ export class AsciiEngine {
   private readonly accentColor: string;
   private readonly fontFamily: string;
 
+  private animationFrameId: number | null = null;
+  private lastFrameTimeMs: number | null = null;
+  private elapsedSeconds = 0;
+
+  private readonly motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   constructor(context: CanvasRenderingContext2D) {
     this.context = context;
     this.canvas = context.canvas;
@@ -35,7 +41,10 @@ export class AsciiEngine {
 
     window.addEventListener('resize', this.handleResize);
 
+    this.motionPreference.addEventListener('change', this.handleMotionChange);
+
     this.handleResize();
+    this.handleMotionChange();
   }
 
   private readonly handleResize = (): void => {
@@ -68,25 +77,105 @@ export class AsciiEngine {
   };
 
   private render(): void {
-    const { character, fontSizePx, positionX, positionY } = ENGINE_CONFIG.probe;
+    if (this.width === 0 || this.height === 0) {
+      return;
+    }
+
+    const { character, fontSizePx, positionX, positionY, edgePaddingPx, angularSpeed } =
+      ENGINE_CONFIG.probe;
 
     this.context.clearRect(0, 0, this.width, this.height);
 
     this.context.fillStyle = this.accentColor;
     this.context.font = `${fontSizePx}px ${this.fontFamily}`;
-
     this.context.textAlign = 'center';
     this.context.textBaseline = 'middle';
 
-    this.context.fillText(character, this.width * positionX, this.height * positionY);
+    const metrics = this.context.measureText(character);
+
+    const halfWidth = Math.max(
+      metrics.width / 2,
+      metrics.actualBoundingBoxLeft,
+      metrics.actualBoundingBoxRight,
+    );
+
+    const centerX = this.width * positionX;
+
+    const amplitude = Math.max(
+      0,
+      Math.min(centerX, this.width - centerX) - halfWidth - edgePaddingPx,
+    );
+
+    const oscillation = Math.sin(this.elapsedSeconds * angularSpeed);
+
+    const x = centerX + oscillation * amplitude;
+    const y = this.height * positionY;
+
+    this.context.fillText(character, x, y);
   }
 
   public destroy(): void {
+    this.stopAnimation();
+
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
 
     window.removeEventListener('resize', this.handleResize);
 
+    this.motionPreference.removeEventListener('change', this.handleMotionChange);
+
     this.context.clearRect(0, 0, this.width, this.height);
   }
+
+  private update(deltaTime: number): void {
+    this.elapsedSeconds += deltaTime;
+  }
+
+  private readonly tick = (timestamp: number): void => {
+    this.animationFrameId = null;
+
+    const deltaTime =
+      this.lastFrameTimeMs === null
+        ? 0
+        : Math.min(
+            (timestamp - this.lastFrameTimeMs) / 1000,
+            ENGINE_CONFIG.animation.maxDeltaSeconds,
+          );
+
+    this.lastFrameTimeMs = timestamp;
+
+    this.update(deltaTime);
+    this.render();
+    this.animationFrameId = requestAnimationFrame(this.tick);
+  };
+
+  private startAnimation(): void {
+    if (this.animationFrameId !== null) {
+      return;
+    }
+
+    this.lastFrameTimeMs = null;
+    this.animationFrameId = requestAnimationFrame(this.tick);
+  }
+
+  private stopAnimation(): void {
+    if (this.animationFrameId !== null) {
+      cancelAnimationFrame(this.animationFrameId);
+      this.animationFrameId = null;
+    }
+
+    this.lastFrameTimeMs = null;
+  }
+
+  private readonly handleMotionChange = (): void => {
+    if (this.motionPreference.matches) {
+      this.stopAnimation();
+      this.elapsedSeconds = 0;
+      this.render();
+
+      return;
+    }
+
+    this.startAnimation();
+  };
 }
