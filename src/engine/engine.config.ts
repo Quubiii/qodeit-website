@@ -31,4 +31,12 @@ export const ENGINE_CONFIG = {
     opacityBoost: 1,
     responsePerSecond: 6,
   },
+
+  drift: {
+    minAmplitudeRad: 0.12,
+    maxAmplitudeRad: 0.5,
+
+    minAngularSpeed: 0.2,
+    maxAngularSpeed: 0.65,
+  },
 } as const;

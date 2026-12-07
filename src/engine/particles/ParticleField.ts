@@ -48,8 +48,10 @@ export class ParticleField {
 
     const targetCount = Math.min(Math.floor((width * height) / pixelsPerParticle), maxCount);
 
-    if (this.particles.length > targetCount) {
-      this.particles.length = targetCount;
+    while (this.particles.length > targetCount) {
+      const index = Math.floor(Math.random() * this.particles.length);
+
+      this.particles.splice(index, 1);
     }
 
     while (this.particles.length < targetCount) {
@@ -71,14 +73,26 @@ export class ParticleField {
       depthDistribution,
     } = ENGINE_CONFIG.particles;
 
-    const angle = Math.random() * Math.PI * 2;
-    const speed = randomBetween(minSpeed, maxSpeed);
+    const { minAmplitudeRad, maxAmplitudeRad, minAngularSpeed, maxAngularSpeed } =
+      ENGINE_CONFIG.drift;
 
     const depth = Math.random() ** depthDistribution;
 
     const fontSizePx = Math.round(lerp(minFontSizePx, maxFontSizePx, depth));
 
     const opacity = lerp(minOpacity, maxOpacity, depth);
+
+    const speedPxPerSecond = lerp(minSpeed, maxSpeed, depth);
+
+    const baseDirectionRad = Math.random() * Math.PI * 2;
+
+    const driftPhaseRad = Math.random() * Math.PI * 2;
+
+    const driftAmplitudeRad = randomBetween(minAmplitudeRad, maxAmplitudeRad);
+
+    const driftAngularSpeed = randomBetween(minAngularSpeed, maxAngularSpeed);
+
+    const direction = baseDirectionRad + Math.sin(driftPhaseRad) * driftAmplitudeRad;
 
     const characterIndex = Math.floor(Math.random() * characters.length);
 
@@ -88,18 +102,29 @@ export class ParticleField {
       x: randomBetween(0, this.width),
       y: randomBetween(0, this.height),
 
-      velocityX: Math.cos(angle) * speed,
-      velocityY: Math.sin(angle) * speed,
+      velocityX: Math.cos(direction) * speedPxPerSecond,
+      velocityY: Math.sin(direction) * speedPxPerSecond,
+
+      baseDirectionRad,
+      speedPxPerSecond,
+
+      driftPhaseRad,
+      driftAmplitudeRad,
+      driftAngularSpeed,
 
       offsetX: 0,
       offsetY: 0,
 
       depth,
+
+      baseFontSizePx: fontSizePx,
+      baseOpacity: opacity,
+
       fontSizePx,
+      opacity,
 
       character: characters.charAt(characterIndex),
       color: this.palette[colorIndex] ?? this.palette[0],
-      opacity,
 
       hoverIntensity: 0,
     };
@@ -110,6 +135,8 @@ export class ParticleField {
     const smoothing = 1 - Math.exp(-responsePerSecond * deltaTime);
 
     for (const particle of this.particles) {
+      this.updateDrift(particle, deltaTime);
+
       particle.x += particle.velocityX * deltaTime;
       particle.y += particle.velocityY * deltaTime;
 
@@ -204,5 +231,16 @@ export class ParticleField {
     particle.offsetX += (targetOffsetX - particle.offsetX) * smoothing;
     particle.offsetY += (targetOffsetY - particle.offsetY) * smoothing;
     particle.hoverIntensity += (targetIntensity - particle.hoverIntensity) * smoothing;
+  }
+
+  private updateDrift(particle: Particle, deltaTime: number): void {
+    particle.driftPhaseRad =
+      (particle.driftPhaseRad + particle.driftAngularSpeed * deltaTime) % (Math.PI * 2);
+
+    const direction =
+      particle.baseDirectionRad + Math.sin(particle.driftPhaseRad) * particle.driftAmplitudeRad;
+
+    particle.velocityX = Math.cos(direction) * particle.speedPxPerSecond;
+    particle.velocityY = Math.sin(direction) * particle.speedPxPerSecond;
   }
 }
