@@ -52,6 +52,11 @@ export class AsciiEngine {
 
     this.handleResize();
     this.handleMotionChange();
+
+    window.addEventListener('pointermove', this.handlePointerMove, { passive: true });
+    window.addEventListener('pointerout', this.handlePointerOut);
+    window.addEventListener('pointercancel', this.handlePointerLeave);
+    window.addEventListener('blur', this.handlePointerLeave);
   }
 
   private readonly handleResize = (): void => {
@@ -106,6 +111,11 @@ export class AsciiEngine {
     this.motionPreference.removeEventListener('change', this.handleMotionChange);
 
     this.context.clearRect(0, 0, this.width, this.height);
+
+    window.removeEventListener('pointermove', this.handlePointerMove);
+    window.removeEventListener('pointerout', this.handlePointerOut);
+    window.removeEventListener('pointercancel', this.handlePointerLeave);
+    window.removeEventListener('blur', this.handlePointerLeave);
   }
 
   private update(deltaTime: number): void {
@@ -151,11 +161,32 @@ export class AsciiEngine {
   private readonly handleMotionChange = (): void => {
     if (this.motionPreference.matches) {
       this.stopAnimation();
+      this.particleField.resetPointerEffects();
       this.render();
 
       return;
     }
 
     this.startAnimation();
+  };
+
+  private readonly handlePointerMove = (event: PointerEvent): void => {
+    if (this.motionPreference.matches || event.pointerType === 'touch') {
+      return;
+    }
+
+    const bounds = this.canvas.getBoundingClientRect();
+
+    this.particleField.setPointer(event.clientX - bounds.left, event.clientY - bounds.top);
+  };
+
+  private readonly handlePointerLeave = (): void => {
+    this.particleField.clearPointer();
+  };
+
+  private readonly handlePointerOut = (event: PointerEvent): void => {
+    if (event.relatedTarget === null) {
+      this.handlePointerLeave();
+    }
   };
 }
