@@ -7,12 +7,36 @@ export const ENGINE_CONFIG = {
     maxDeltaSeconds: 0.05,
   },
 
-  probe: {
-    character: 'Q',
-    fontSizePx: 48,
-    positionX: 0.5,
-    positionY: 0.25,
-    edgePaddingPx: 0,
-    angularSpeed: 1.3,
+  particles: {
+    characters: '01Q#@%*+:;;.-/<>[]{}',
+
+    pixelsPerParticle: 900,
+    maxCount: 1800,
+
+    minFontSizePx: 6,
+    maxFontSizePx: 18,
+
+    minSpeed: 4,
+    maxSpeed: 12,
+
+    minOpacity: 0.12,
+    maxOpacity: 0.28,
+
+    depthDistribution: 2,
+  },
+
+  interaction: {
+    radiusPx: 125,
+    maxDisplacementPx: 8,
+    opacityBoost: 1,
+    responsePerSecond: 6,
+  },
+
+  drift: {
+    minAmplitudeRad: 0.12,
+    maxAmplitudeRad: 0.5,
+
+    minAngularSpeed: 0.2,
+    maxAngularSpeed: 0.65,
   },
 } as const;

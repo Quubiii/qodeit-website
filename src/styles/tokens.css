@@ -89,4 +89,10 @@
   --z-overlay: 30;
   --z-intro: 40;
   --z-debug: 50;
+
+  /* ASCII visual identity */
+  --ascii-color-dim: var(--violet-800);
+  --ascii-color-medium: var(--violet-500);
+  --ascii-color-bright: var(--violet-300);
+  --ascii-color-highlight: var(--violet-50);
 }

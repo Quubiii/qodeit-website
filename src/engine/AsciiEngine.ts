@@ -1,5 +1,7 @@
 import { ENGINE_CONFIG } from './engine.config';
 
+import { ParticleField } from './particles/ParticleField.ts';
+
 export class AsciiEngine {
   private readonly canvas: HTMLCanvasElement;
   private readonly context: CanvasRenderingContext2D;
@@ -10,14 +12,14 @@ export class AsciiEngine {
   private height = 0;
   private pixelRatio = 1;
 
-  private readonly accentColor: string;
   private readonly fontFamily: string;
 
   private animationFrameId: number | null = null;
   private lastFrameTimeMs: number | null = null;
-  private elapsedSeconds = 0;
 
   private readonly motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  private readonly particleField: ParticleField;
 
   constructor(context: CanvasRenderingContext2D) {
     this.context = context;
@@ -25,9 +27,14 @@ export class AsciiEngine {
 
     const styles = getComputedStyle(this.canvas);
 
-    this.accentColor = styles.getPropertyValue('--color-accent-hover').trim();
-
     this.fontFamily = styles.getPropertyValue('--font-mono').trim();
+
+    this.particleField = new ParticleField([
+      styles.getPropertyValue('--ascii-color-dim').trim(),
+      styles.getPropertyValue('--ascii-color-medium').trim(),
+      styles.getPropertyValue('--ascii-color-bright').trim(),
+      styles.getPropertyValue('--ascii-color-highlight').trim(),
+    ]);
   }
 
   public start(): void {
@@ -45,6 +52,11 @@ export class AsciiEngine {
 
     this.handleResize();
     this.handleMotionChange();
+
+    window.addEventListener('pointermove', this.handlePointerMove, { passive: true });
+    window.addEventListener('pointerout', this.handlePointerOut);
+    window.addEventListener('pointercancel', this.handlePointerLeave);
+    window.addEventListener('blur', this.handlePointerLeave);
   }
 
   private readonly handleResize = (): void => {
@@ -73,6 +85,8 @@ export class AsciiEngine {
 
     this.context.setTransform(pixelWidth / this.width, 0, 0, pixelHeight / this.height, 0, 0);
 
+    this.particleField.resize(this.width, this.height);
+
     this.render();
   };
 
@@ -81,37 +95,9 @@ export class AsciiEngine {
       return;
     }
 
-    const { character, fontSizePx, positionX, positionY, edgePaddingPx, angularSpeed } =
-      ENGINE_CONFIG.probe;
-
     this.context.clearRect(0, 0, this.width, this.height);
 
-    this.context.fillStyle = this.accentColor;
-    this.context.font = `${fontSizePx}px ${this.fontFamily}`;
-    this.context.textAlign = 'center';
-    this.context.textBaseline = 'middle';
-
-    const metrics = this.context.measureText(character);
-
-    const halfWidth = Math.max(
-      metrics.width / 2,
-      metrics.actualBoundingBoxLeft,
-      metrics.actualBoundingBoxRight,
-    );
-
-    const centerX = this.width * positionX;
-
-    const amplitude = Math.max(
-      0,
-      Math.min(centerX, this.width - centerX) - halfWidth - edgePaddingPx,
-    );
-
-    const oscillation = Math.sin(this.elapsedSeconds * angularSpeed);
-
-    const x = centerX + oscillation * amplitude;
-    const y = this.height * positionY;
-
-    this.context.fillText(character, x, y);
+    this.particleField.render(this.context, this.fontFamily);
   }
 
   public destroy(): void {
@@ -125,10 +111,15 @@ export class AsciiEngine {
     this.motionPreference.removeEventListener('change', this.handleMotionChange);
 
     this.context.clearRect(0, 0, this.width, this.height);
+
+    window.removeEventListener('pointermove', this.handlePointerMove);
+    window.removeEventListener('pointerout', this.handlePointerOut);
+    window.removeEventListener('pointercancel', this.handlePointerLeave);
+    window.removeEventListener('blur', this.handlePointerLeave);
   }
 
   private update(deltaTime: number): void {
-    this.elapsedSeconds += deltaTime;
+    this.particleField.update(deltaTime);
   }
 
   private readonly tick = (timestamp: number): void => {
@@ -170,12 +161,32 @@ export class AsciiEngine {
   private readonly handleMotionChange = (): void => {
     if (this.motionPreference.matches) {
       this.stopAnimation();
-      this.elapsedSeconds = 0;
+      this.particleField.resetPointerEffects();
       this.render();
 
       return;
     }
 
     this.startAnimation();
+  };
+
+  private readonly handlePointerMove = (event: PointerEvent): void => {
+    if (this.motionPreference.matches || event.pointerType === 'touch') {
+      return;
+    }
+
+    const bounds = this.canvas.getBoundingClientRect();
+
+    this.particleField.setPointer(event.clientX - bounds.left, event.clientY - bounds.top);
+  };
+
+  private readonly handlePointerLeave = (): void => {
+    this.particleField.clearPointer();
+  };
+
+  private readonly handlePointerOut = (event: PointerEvent): void => {
+    if (event.relatedTarget === null) {
+      this.handlePointerLeave();
+    }
   };
 }
