@@ -45,4 +45,8 @@ export const ENGINE_CONFIG = {
     spacingPx: 6,
     alphaThreshold: 128,
   },
+
+  attraction: {
+    angularFrequency: 5,
+  },
 } as const;
