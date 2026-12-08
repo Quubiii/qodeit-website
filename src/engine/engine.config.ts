@@ -39,4 +39,10 @@ export const ENGINE_CONFIG = {
     minAngularSpeed: 0.2,
     maxAngularSpeed: 0.65,
   },
+
+  shapeSampling: {
+    resolutionPx: 256,
+    spacingPx: 6,
+    alphaThreshold: 128,
+  },
 } as const;
