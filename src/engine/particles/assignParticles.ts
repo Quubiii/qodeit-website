@@ -16,17 +16,12 @@ export function assignParticles(
     throw new Error('Not enough particles to cover all targets.');
   }
 
-  const availableIndices = Array.from(
-    { length: particles.length },
-    (_, index) => index,
-  );
+  const availableIndices = Array.from({ length: particles.length }, (_, index) => index);
 
   const assignments: ParticleAssignment[] = [];
 
   for (let targetIndex = 0; targetIndex < targets.length; targetIndex++) {
-    const randomIndex = Math.floor(
-      Math.random() * availableIndices.length,
-    );
+    const randomIndex = Math.floor(Math.random() * availableIndices.length);
 
     const particleIndex = availableIndices[randomIndex];
     const lastIndex = availableIndices.pop();

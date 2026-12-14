@@ -64,5 +64,5 @@ export const ENGINE_CONFIG = {
 
   intro: {
     chaosDurationSeconds: 2.5,
-  }
+  },
 } as const;

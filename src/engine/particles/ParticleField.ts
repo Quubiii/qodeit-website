@@ -1,10 +1,10 @@
 import { ENGINE_CONFIG } from '../engine.config';
 import { lerp } from '../math/lerp';
 import type { Particle } from './particle.types';
-import type { ShapePoint} from "../shapes/shape.types";
-import { selectShapePoints} from "../shapes/selectShapePoints";
-import { assignParticles} from "./assignParticles";
-import { updateAttraction} from "./updateAttraction";
+import type { ShapePoint } from '../shapes/shape.types';
+import { selectShapePoints } from '../shapes/selectShapePoints';
+import { assignParticles } from './assignParticles';
+import { updateAttraction } from './updateAttraction';
 
 type ParticlePalette = readonly [string, ...string[]];
 
@@ -148,26 +148,16 @@ export class ParticleField {
   public update(deltaTime: number): void {
     const { responsePerSecond } = ENGINE_CONFIG.interaction;
 
-    const pointerSmoothing =
-      1 - Math.exp(-responsePerSecond * deltaTime);
+    const pointerSmoothing = 1 - Math.exp(-responsePerSecond * deltaTime);
 
     const appearanceSmoothing =
-      1 -
-      Math.exp(
-        -ENGINE_CONFIG.formation.appearanceResponsePerSecond *
-        deltaTime,
-      );
+      1 - Math.exp(-ENGINE_CONFIG.formation.appearanceResponsePerSecond * deltaTime);
 
     for (const particle of this.particles) {
       const target = this.formationTargets.get(particle);
 
       if (target !== undefined) {
-        this.updateFormationParticle(
-          particle,
-          target,
-          deltaTime,
-          appearanceSmoothing,
-        );
+        this.updateFormationParticle(particle, target, deltaTime, appearanceSmoothing);
 
         continue;
       }
@@ -180,17 +170,9 @@ export class ParticleField {
       this.wrapParticle(particle);
       this.updatePointerEffect(particle, pointerSmoothing);
 
-      particle.fontSizePx = lerp(
-        particle.fontSizePx,
-        particle.baseFontSizePx,
-        appearanceSmoothing,
-      );
+      particle.fontSizePx = lerp(particle.fontSizePx, particle.baseFontSizePx, appearanceSmoothing);
 
-      particle.opacity = lerp(
-        particle.opacity,
-        particle.baseOpacity,
-        appearanceSmoothing,
-      );
+      particle.opacity = lerp(particle.opacity, particle.baseOpacity, appearanceSmoothing);
     }
   }
 
@@ -301,21 +283,12 @@ export class ParticleField {
   private rebuildFormationTargets(): void {
     this.formationTargets.clear();
 
-    if (
-      this.formationPoints.length === 0 ||
-      this.width <= 0 ||
-      this.height <= 0
-    ) {
+    if (this.formationPoints.length === 0 || this.width <= 0 || this.height <= 0) {
       return;
     }
 
-    const {
-      viewportRatio,
-      maxSizePx,
-      maxParticleShare,
-      minFontSizePx,
-      maxFontSizePx
-    } = ENGINE_CONFIG.formation;
+    const { viewportRatio, maxSizePx, maxParticleShare, minFontSizePx, maxFontSizePx } =
+      ENGINE_CONFIG.formation;
 
     const maxCount = Math.floor(this.particles.length * maxParticleShare);
 
@@ -336,11 +309,14 @@ export class ParticleField {
 
     const pointSpacing = (spacingPx / resolutionPx) * shapeSize * densityScale;
 
-    this.formationFontSizePx = Math.max(minFontSizePx, Math.min(maxFontSizePx, Math.round(pointSpacing)));
+    this.formationFontSizePx = Math.max(
+      minFontSizePx,
+      Math.min(maxFontSizePx, Math.round(pointSpacing)),
+    );
 
     const targets = points.map((point) => ({
       x: centerX + point.x * shapeSize,
-      y: centerY + point.y * shapeSize
+      y: centerY + point.y * shapeSize,
     }));
 
     const assignments = assignParticles(this.particles, targets);
@@ -355,7 +331,12 @@ export class ParticleField {
     }
   }
 
-  private updateFormationParticle(particle: Particle, target: ShapePoint, deltaTime: number, smoothing: number): void {
+  private updateFormationParticle(
+    particle: Particle,
+    target: ShapePoint,
+    deltaTime: number,
+    smoothing: number,
+  ): void {
     updateAttraction(particle, target, deltaTime, ENGINE_CONFIG.attraction.angularFrequency);
 
     particle.offsetX = lerp(particle.offsetX, 0, smoothing);

@@ -2,9 +2,9 @@ import { ENGINE_CONFIG } from './engine.config';
 
 import { ParticleField } from './particles/ParticleField.ts';
 
-import { sampleShape } from "./shapes/sampleShape";
+import { sampleShape } from './shapes/sampleShape';
 
-import type { ShapePoint } from "./shapes/shape.types";
+import type { ShapePoint } from './shapes/shape.types';
 
 export class AsciiEngine {
   private readonly canvas: HTMLCanvasElement;
@@ -141,8 +141,7 @@ export class AsciiEngine {
 
     if (
       this.pendingFormationPoints !== null &&
-      this.introElapsedSeconds >=
-      ENGINE_CONFIG.intro.chaosDurationSeconds
+      this.introElapsedSeconds >= ENGINE_CONFIG.intro.chaosDurationSeconds
     ) {
       this.activateFormation();
     }
@@ -222,15 +221,9 @@ export class AsciiEngine {
     const loadId = ++this.formationLoadId;
 
     try {
-      const points = await sampleShape(
-        imageUrl,
-        ENGINE_CONFIG.shapeSampling,
-      );
+      const points = await sampleShape(imageUrl, ENGINE_CONFIG.shapeSampling);
 
-      if (
-        loadId !== this.formationLoadId ||
-        this.resizeObserver === null
-      ) {
+      if (loadId !== this.formationLoadId || this.resizeObserver === null) {
         return;
       }
 
@@ -243,10 +236,7 @@ export class AsciiEngine {
 
       this.render();
     } catch (error) {
-      if (
-        loadId === this.formationLoadId &&
-        this.resizeObserver !== null
-      ) {
+      if (loadId === this.formationLoadId && this.resizeObserver !== null) {
         console.error('Failed to load formation shape.', error);
       }
     }

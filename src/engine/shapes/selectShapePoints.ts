@@ -1,6 +1,9 @@
 import type { ShapePoint } from './shape.types';
 
-export function selectShapePoints(points: readonly ShapePoint[], maxCount: number): readonly ShapePoint[] {
+export function selectShapePoints(
+  points: readonly ShapePoint[],
+  maxCount: number,
+): readonly ShapePoint[] {
   if (maxCount <= 0) {
     return [];
   }
@@ -11,7 +14,7 @@ export function selectShapePoints(points: readonly ShapePoint[], maxCount: numbe
 
   const remaining = points.map((point) => ({
     point,
-    distanceSquared: Infinity
+    distanceSquared: Infinity,
   }));
 
   const selected: ShapePoint[] = [];

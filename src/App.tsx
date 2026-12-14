@@ -5,8 +5,7 @@ function App() {
     <>
       <AsciiCanvas />
 
-      <main className="app">
-      </main>
+      <main className="app"></main>
     </>
   );
 }
