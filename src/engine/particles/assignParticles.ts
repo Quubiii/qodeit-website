@@ -16,37 +16,31 @@ export function assignParticles(
     throw new Error('Not enough particles to cover all targets.');
   }
 
+  const availableIndices = Array.from(
+    { length: particles.length },
+    (_, index) => index,
+  );
+
   const assignments: ParticleAssignment[] = [];
-  const usedParticleIndices = new Set<number>();
 
-  for (const [targetIndex, target] of targets.entries()) {
-    let nearestParticleIndex = -1;
-    let nearestDistanceSquared = Infinity;
+  for (let targetIndex = 0; targetIndex < targets.length; targetIndex++) {
+    const randomIndex = Math.floor(
+      Math.random() * availableIndices.length,
+    );
 
-    for (const [particleIndex, particle] of particles.entries()) {
-      if (usedParticleIndices.has(particleIndex)) {
-        continue;
-      }
+    const particleIndex = availableIndices[randomIndex];
+    const lastIndex = availableIndices.pop();
 
-      const dx = particle.x - target.x;
-      const dy = particle.y - target.y;
-
-      const distanceSquared = dx * dx + dy * dy;
-
-      if (distanceSquared < nearestDistanceSquared) {
-        nearestDistanceSquared = distanceSquared;
-        nearestParticleIndex = particleIndex;
-      }
+    if (particleIndex === undefined || lastIndex === undefined) {
+      throw new Error('Failed to select an available particle.');
     }
 
-    if (nearestParticleIndex === -1) {
-      throw new Error('Failed to find a particle for the target.');
+    if (randomIndex < availableIndices.length) {
+      availableIndices[randomIndex] = lastIndex;
     }
-
-    usedParticleIndices.add(nearestParticleIndex);
 
     assignments.push({
-      particleIndex: nearestParticleIndex,
+      particleIndex,
       targetIndex,
     });
   }

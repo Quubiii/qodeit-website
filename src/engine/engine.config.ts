@@ -47,6 +47,22 @@ export const ENGINE_CONFIG = {
   },
 
   attraction: {
-    angularFrequency: 5,
+    angularFrequency: 3.5,
   },
+
+  formation: {
+    viewportRatio: 0.7,
+    maxSizePx: 520,
+    maxParticleShare: 0.8,
+
+    minFontSizePx: 6,
+    maxFontSizePx: 18,
+    opacity: 0.9,
+
+    appearanceResponsePerSecond: 5,
+  },
+
+  intro: {
+    chaosDurationSeconds: 2.5,
+  }
 } as const;

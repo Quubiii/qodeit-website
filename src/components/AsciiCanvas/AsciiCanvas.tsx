@@ -4,6 +4,8 @@ import { AsciiEngine } from '../../engine/AsciiEngine.ts';
 
 import styles from './AsciiCanvas.module.css';
 
+import markUrl from '../../assets/brand/qodeit-mark.svg?url';
+
 export function AsciiCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -23,6 +25,7 @@ export function AsciiCanvas() {
     const engine = new AsciiEngine(context);
 
     engine.start();
+    void engine.loadFormation(markUrl);
 
     return () => {
       engine.destroy();
