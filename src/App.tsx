@@ -5,10 +5,7 @@ function App() {
     <>
       <AsciiCanvas />
 
-      <main className="app">
-        <h1>QodeIT_</h1>
-        <p>System initialized.</p>
-      </main>
+      <main className="app"></main>
     </>
   );
 }

@@ -1,6 +1,10 @@
 import { ENGINE_CONFIG } from '../engine.config';
 import { lerp } from '../math/lerp';
 import type { Particle } from './particle.types';
+import type { ShapePoint } from '../shapes/shape.types';
+import { selectShapePoints } from '../shapes/selectShapePoints';
+import { assignParticles } from './assignParticles';
+import { updateAttraction } from './updateAttraction';
 
 type ParticlePalette = readonly [string, ...string[]];
 
@@ -22,12 +26,22 @@ export class ParticleField {
 
   private pointer: PointerPosition | null = null;
 
+  private formationPoints: readonly ShapePoint[] = [];
+
+  private readonly formationTargets = new Map<Particle, ShapePoint>();
+
+  private formationFontSizePx: number = ENGINE_CONFIG.formation.minFontSizePx;
+
   constructor(palette: ParticlePalette) {
     this.palette = palette;
   }
 
   public resize(width: number, height: number): void {
     if (width <= 0 || height <= 0) {
+      return;
+    }
+
+    if (width === this.width && height === this.height) {
       return;
     }
 
@@ -59,6 +73,7 @@ export class ParticleField {
     }
 
     this.particles.sort((a, b) => a.depth - b.depth);
+    this.rebuildFormationTargets();
   }
 
   private createParticle(): Particle {
@@ -132,16 +147,32 @@ export class ParticleField {
 
   public update(deltaTime: number): void {
     const { responsePerSecond } = ENGINE_CONFIG.interaction;
-    const smoothing = 1 - Math.exp(-responsePerSecond * deltaTime);
+
+    const pointerSmoothing = 1 - Math.exp(-responsePerSecond * deltaTime);
+
+    const appearanceSmoothing =
+      1 - Math.exp(-ENGINE_CONFIG.formation.appearanceResponsePerSecond * deltaTime);
 
     for (const particle of this.particles) {
+      const target = this.formationTargets.get(particle);
+
+      if (target !== undefined) {
+        this.updateFormationParticle(particle, target, deltaTime, appearanceSmoothing);
+
+        continue;
+      }
+
       this.updateDrift(particle, deltaTime);
 
       particle.x += particle.velocityX * deltaTime;
       particle.y += particle.velocityY * deltaTime;
 
       this.wrapParticle(particle);
-      this.updatePointerEffect(particle, smoothing);
+      this.updatePointerEffect(particle, pointerSmoothing);
+
+      particle.fontSizePx = lerp(particle.fontSizePx, particle.baseFontSizePx, appearanceSmoothing);
+
+      particle.opacity = lerp(particle.opacity, particle.baseOpacity, appearanceSmoothing);
     }
   }
 
@@ -242,5 +273,105 @@ export class ParticleField {
 
     particle.velocityX = Math.cos(direction) * particle.speedPxPerSecond;
     particle.velocityY = Math.sin(direction) * particle.speedPxPerSecond;
+  }
+
+  public setFormation(points: readonly ShapePoint[]): void {
+    this.formationPoints = points;
+    this.rebuildFormationTargets();
+  }
+
+  private rebuildFormationTargets(): void {
+    this.formationTargets.clear();
+
+    if (this.formationPoints.length === 0 || this.width <= 0 || this.height <= 0) {
+      return;
+    }
+
+    const { viewportRatio, maxSizePx, maxParticleShare, minFontSizePx, maxFontSizePx } =
+      ENGINE_CONFIG.formation;
+
+    const maxCount = Math.floor(this.particles.length * maxParticleShare);
+
+    const points = selectShapePoints(this.formationPoints, maxCount);
+
+    if (points.length === 0) {
+      return;
+    }
+
+    const shapeSize = Math.min(Math.min(this.width, this.height) * viewportRatio, maxSizePx);
+
+    const centerX = this.width / 2;
+    const centerY = this.height / 2;
+
+    const { spacingPx, resolutionPx } = ENGINE_CONFIG.shapeSampling;
+
+    const densityScale = Math.sqrt(this.formationPoints.length / points.length);
+
+    const pointSpacing = (spacingPx / resolutionPx) * shapeSize * densityScale;
+
+    this.formationFontSizePx = Math.max(
+      minFontSizePx,
+      Math.min(maxFontSizePx, Math.round(pointSpacing)),
+    );
+
+    const targets = points.map((point) => ({
+      x: centerX + point.x * shapeSize,
+      y: centerY + point.y * shapeSize,
+    }));
+
+    const assignments = assignParticles(this.particles, targets);
+
+    for (const assignment of assignments) {
+      const particle = this.particles[assignment.particleIndex];
+      const target = targets[assignment.targetIndex];
+
+      if (particle !== undefined && target !== undefined) {
+        this.formationTargets.set(particle, target);
+      }
+    }
+  }
+
+  private updateFormationParticle(
+    particle: Particle,
+    target: ShapePoint,
+    deltaTime: number,
+    smoothing: number,
+  ): void {
+    updateAttraction(particle, target, deltaTime, ENGINE_CONFIG.attraction.angularFrequency);
+
+    particle.offsetX = lerp(particle.offsetX, 0, smoothing);
+    particle.offsetY = lerp(particle.offsetY, 0, smoothing);
+
+    particle.hoverIntensity = lerp(particle.hoverIntensity, 0, smoothing);
+
+    particle.fontSizePx = lerp(particle.fontSizePx, this.formationFontSizePx, smoothing);
+
+    particle.opacity = lerp(particle.opacity, ENGINE_CONFIG.formation.opacity, smoothing);
+  }
+
+  public snapFormation(): void {
+    for (const particle of this.particles) {
+      const target = this.formationTargets.get(particle);
+
+      if (target === undefined) {
+        particle.fontSizePx = particle.baseFontSizePx;
+        particle.opacity = particle.baseOpacity;
+
+        continue;
+      }
+
+      particle.x = target.x;
+      particle.y = target.y;
+
+      particle.velocityX = 0;
+      particle.velocityY = 0;
+
+      particle.offsetX = 0;
+      particle.offsetY = 0;
+      particle.hoverIntensity = 0;
+
+      particle.fontSizePx = this.formationFontSizePx;
+      particle.opacity = ENGINE_CONFIG.formation.opacity;
+    }
   }
 }

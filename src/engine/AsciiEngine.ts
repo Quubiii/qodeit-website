@@ -2,6 +2,10 @@ import { ENGINE_CONFIG } from './engine.config';
 
 import { ParticleField } from './particles/ParticleField.ts';
 
+import { sampleShape } from './shapes/sampleShape';
+
+import type { ShapePoint } from './shapes/shape.types';
+
 export class AsciiEngine {
   private readonly canvas: HTMLCanvasElement;
   private readonly context: CanvasRenderingContext2D;
@@ -11,6 +15,11 @@ export class AsciiEngine {
   private width = 0;
   private height = 0;
   private pixelRatio = 1;
+
+  private formationLoadId = 0;
+
+  private introElapsedSeconds = 0;
+  private pendingFormationPoints: readonly ShapePoint[] | null = null;
 
   private readonly fontFamily: string;
 
@@ -87,6 +96,10 @@ export class AsciiEngine {
 
     this.particleField.resize(this.width, this.height);
 
+    if (this.motionPreference.matches) {
+      this.particleField.snapFormation();
+    }
+
     this.render();
   };
 
@@ -101,6 +114,9 @@ export class AsciiEngine {
   }
 
   public destroy(): void {
+    this.formationLoadId++;
+    this.pendingFormationPoints = null;
+    this.introElapsedSeconds = 0;
     this.stopAnimation();
 
     this.resizeObserver?.disconnect();
@@ -120,6 +136,15 @@ export class AsciiEngine {
 
   private update(deltaTime: number): void {
     this.particleField.update(deltaTime);
+
+    this.introElapsedSeconds += deltaTime;
+
+    if (
+      this.pendingFormationPoints !== null &&
+      this.introElapsedSeconds >= ENGINE_CONFIG.intro.chaosDurationSeconds
+    ) {
+      this.activateFormation();
+    }
   }
 
   private readonly tick = (timestamp: number): void => {
@@ -162,6 +187,8 @@ export class AsciiEngine {
     if (this.motionPreference.matches) {
       this.stopAnimation();
       this.particleField.resetPointerEffects();
+      this.activateFormation();
+      this.particleField.snapFormation();
       this.render();
 
       return;
@@ -189,4 +216,38 @@ export class AsciiEngine {
       this.handlePointerLeave();
     }
   };
+
+  public async loadFormation(imageUrl: string): Promise<void> {
+    const loadId = ++this.formationLoadId;
+
+    try {
+      const points = await sampleShape(imageUrl, ENGINE_CONFIG.shapeSampling);
+
+      if (loadId !== this.formationLoadId || this.resizeObserver === null) {
+        return;
+      }
+
+      this.pendingFormationPoints = points;
+
+      if (this.motionPreference.matches) {
+        this.activateFormation();
+        this.particleField.snapFormation();
+      }
+
+      this.render();
+    } catch (error) {
+      if (loadId === this.formationLoadId && this.resizeObserver !== null) {
+        console.error('Failed to load formation shape.', error);
+      }
+    }
+  }
+
+  private activateFormation(): void {
+    if (this.pendingFormationPoints === null) {
+      return;
+    }
+
+    this.particleField.setFormation(this.pendingFormationPoints);
+    this.pendingFormationPoints = null;
+  }
 }

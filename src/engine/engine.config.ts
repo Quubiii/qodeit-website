@@ -39,4 +39,30 @@ export const ENGINE_CONFIG = {
     minAngularSpeed: 0.2,
     maxAngularSpeed: 0.65,
   },
+
+  shapeSampling: {
+    resolutionPx: 256,
+    spacingPx: 6,
+    alphaThreshold: 128,
+  },
+
+  attraction: {
+    angularFrequency: 3.5,
+  },
+
+  formation: {
+    viewportRatio: 0.7,
+    maxSizePx: 520,
+    maxParticleShare: 0.8,
+
+    minFontSizePx: 6,
+    maxFontSizePx: 18,
+    opacity: 0.9,
+
+    appearanceResponsePerSecond: 5,
+  },
+
+  intro: {
+    chaosDurationSeconds: 2.5,
+  },
 } as const;
