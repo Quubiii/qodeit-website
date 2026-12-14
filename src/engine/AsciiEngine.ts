@@ -4,6 +4,8 @@ import { ParticleField } from './particles/ParticleField.ts';
 
 import { sampleShape } from './shapes/sampleShape';
 
+import { GlyphCache } from './rendering/GlyphCache';
+
 import type { ShapePoint } from './shapes/shape.types';
 
 export class AsciiEngine {
@@ -21,7 +23,7 @@ export class AsciiEngine {
   private introElapsedSeconds = 0;
   private pendingFormationPoints: readonly ShapePoint[] | null = null;
 
-  private readonly fontFamily: string;
+  private readonly glyphCache: GlyphCache;
 
   private animationFrameId: number | null = null;
   private lastFrameTimeMs: number | null = null;
@@ -36,14 +38,18 @@ export class AsciiEngine {
 
     const styles = getComputedStyle(this.canvas);
 
-    this.fontFamily = styles.getPropertyValue('--font-mono').trim();
+    const fontFamily = styles.getPropertyValue('--font-mono').trim();
 
-    this.particleField = new ParticleField([
+    const palette = [
       styles.getPropertyValue('--ascii-color-dim').trim(),
       styles.getPropertyValue('--ascii-color-medium').trim(),
       styles.getPropertyValue('--ascii-color-bright').trim(),
       styles.getPropertyValue('--ascii-color-highlight').trim(),
-    ]);
+    ] as const;
+
+    this.glyphCache = new GlyphCache(fontFamily, ENGINE_CONFIG.particles.characters, palette);
+
+    this.particleField = new ParticleField(palette);
   }
 
   public start(): void {
@@ -94,6 +100,8 @@ export class AsciiEngine {
 
     this.context.setTransform(pixelWidth / this.width, 0, 0, pixelHeight / this.height, 0, 0);
 
+    this.glyphCache.prepare(this.pixelRatio);
+
     this.particleField.resize(this.width, this.height);
 
     if (this.motionPreference.matches) {
@@ -110,7 +118,7 @@ export class AsciiEngine {
 
     this.context.clearRect(0, 0, this.width, this.height);
 
-    this.particleField.render(this.context, this.fontFamily);
+    this.particleField.render(this.context, this.glyphCache);
   }
 
   public destroy(): void {
@@ -118,6 +126,7 @@ export class AsciiEngine {
     this.pendingFormationPoints = null;
     this.introElapsedSeconds = 0;
     this.stopAnimation();
+    this.glyphCache.clear();
 
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;

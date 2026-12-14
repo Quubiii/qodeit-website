@@ -2,6 +2,7 @@ import { ENGINE_CONFIG } from '../engine.config';
 import { lerp } from '../math/lerp';
 import type { Particle } from './particle.types';
 import type { ShapePoint } from '../shapes/shape.types';
+import type { GlyphCache } from '../rendering/GlyphCache';
 import { selectShapePoints } from '../shapes/selectShapePoints';
 import { assignParticles } from './assignParticles';
 import { updateAttraction } from './updateAttraction';
@@ -192,20 +193,17 @@ export class ParticleField {
     }
   }
 
-  public render(context: CanvasRenderingContext2D, fontFamily: string): void {
+  public render(context: CanvasRenderingContext2D, glyphCache: GlyphCache): void {
     const { opacityBoost } = ENGINE_CONFIG.interaction;
 
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-
     for (const particle of this.particles) {
-      context.font = `${particle.fontSizePx}px ${fontFamily}`;
-      context.fillStyle = particle.color;
-
       context.globalAlpha = Math.min(1, particle.opacity + particle.hoverIntensity * opacityBoost);
 
-      context.fillText(
+      glyphCache.draw(
+        context,
         particle.character,
+        particle.color,
+        particle.fontSizePx,
         particle.x + particle.offsetX,
         particle.y + particle.offsetY,
       );
